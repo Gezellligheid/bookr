@@ -1,55 +1,68 @@
 <!-- https://vike.dev/Layout -->
 
 <template>
-  <div class="layout">
-    <Sidebar>
-      <Logo />
-      <NavLink href="/"> Welcome </NavLink>
-      <NavLink href="/todo"> Todo </NavLink>
-      <NavLink href="/star-wars"> Data Fetching </NavLink>
-    </Sidebar>
-    <Content><slot /></Content>
+  <!-- Auth loading — shown during SSR hydration and Firebase init -->
+  <div v-if="authLoading" class="min-h-screen flex items-center justify-center bg-white">
+    <div class="w-8 h-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+  </div>
+
+  <!-- Unauthenticated -->
+  <LoginScreen v-else-if="!currentUser" @sign-in="signIn" />
+
+  <!-- Authenticated app shell -->
+  <div v-else class="min-h-screen bg-gray-50">
+    <div id="page-content" class="pb-20 max-w-xl mx-auto">
+      <slot />
+    </div>
+    <AppNav />
   </div>
 </template>
 
 <script lang="ts" setup>
-import Content from "../components/Content.vue";
-import Logo from "../components/Logo.vue";
-import NavLink from "../components/NavLink.vue";
-import Sidebar from "../components/Sidebar.vue";
+import { provide, watch, onMounted } from 'vue';
+import { currentUser, authLoading, initAuth, signIn, signOut } from '../composables/useAuth';
+import { startListening, stopListening } from '../composables/useBooks';
+import { startListeningBookcases, stopListeningBookcases } from '../composables/useBookcases';
+import LoginScreen from '../components/LoginScreen.vue';
+import AppNav from '../components/AppNav.vue';
+
+provide('auth', { user: currentUser, authLoading, signIn, signOut });
+
+onMounted(() => {
+  initAuth();
+});
+
+watch(currentUser, (user) => {
+  if (user) {
+    startListening(user.uid);
+    startListeningBookcases(user.uid);
+  } else {
+    stopListening();
+    stopListeningBookcases();
+  }
+}, { immediate: true });
 </script>
 
 <style>
 body {
   margin: 0;
-  font-family: sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 * {
   box-sizing: border-box;
 }
 a {
   text-decoration: none;
+  color: inherit;
 }
 </style>
 
 <style scoped>
-.layout {
-  display: flex;
-  max-width: 900px;
-  margin: auto;
-}
-.content {
-  padding: 20px;
-  padding-bottom: 50px;
-  min-height: 100vh;
-  flex-grow: 1;
-}
-/* Page Transition Animation */
 #page-content {
   opacity: 1;
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity 0.2s ease;
 }
-body.page-transition #page-content {
+:global(body.page-transition) #page-content {
   opacity: 0;
 }
 </style>

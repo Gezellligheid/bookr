@@ -6,12 +6,17 @@
     "preview": "vike build && vike preview"
   },
   "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
+    "firebase": "^12.15.0",
+    "html5-qrcode": "^2.3.8",
     "vike": "0.4.259",
     "vike-vue": "^0.9.11",
     "vue": "^3.5.38"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.1",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-vue": "^6.0.7",
     "tailwindcss": "^4.3.1",
     "typescript": "^6.0.3",
