@@ -5,7 +5,8 @@ const config: Config = {
   title: "Bookr",
   description: "Your personal book library",
   extends: [vikeVue],
-  server: true,
+  ssr: false,
+  prerender: true,
 };
 
 export default config;
